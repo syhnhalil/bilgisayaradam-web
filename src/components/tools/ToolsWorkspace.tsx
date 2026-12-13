@@ -1,7 +1,7 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Braces, Calculator, Image as ImageIcon, KeyRound } from "lucide-react";
 import { tools, type ToolSlug } from "@/data/tools";
 import { cn } from "@/lib/utils";
@@ -25,6 +25,7 @@ export function ToolsWorkspace() {
   const searchParams = useSearchParams();
   const paramSlug = searchParams.get("arac");
   const [manualSlug, setManualSlug] = useState<ToolSlug | null>(null);
+  const panelRef = useRef<HTMLElement>(null);
 
   const activeSlug: ToolSlug =
     manualSlug ?? (isValidSlug(paramSlug) ? paramSlug : "sifre-olusturucu");
@@ -36,6 +37,9 @@ export function ToolsWorkspace() {
       const url = new URL(window.location.href);
       url.searchParams.set("arac", slug);
       window.history.replaceState(null, "", url.toString());
+      requestAnimationFrame(() => {
+        panelRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
     }
   };
 
@@ -94,9 +98,11 @@ export function ToolsWorkspace() {
 
       {/* Seçili Araç Çalışma Alanı */}
       <section
+        ref={panelRef}
+        id="aktif-arac-paneli"
         role="tabpanel"
         aria-label={activeTool.title}
-        className="card mt-6 p-6 sm:p-8 lg:p-10"
+        className="card mt-6 scroll-mt-24 p-6 sm:scroll-mt-28 sm:p-8 lg:p-10"
       >
         <div className="mb-7 flex flex-wrap items-center justify-between gap-3 border-b border-line pb-5">
           <div>

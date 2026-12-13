@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Check, Copy, Eye, EyeOff, RefreshCw, ShieldAlert, ShieldCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -162,6 +162,20 @@ export function PasswordGeneratorTool() {
   const [password, setPassword] = useState("B!lg1sayar#Adam_2026$Xz9");
   const [visible, setVisible] = useState(true);
   const [copied, setCopied] = useState(false);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  const syncHeight = useCallback(() => {
+    const el = textareaRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${el.scrollHeight}px`;
+  }, []);
+
+  useEffect(() => {
+    syncHeight();
+    window.addEventListener("resize", syncHeight);
+    return () => window.removeEventListener("resize", syncHeight);
+  }, [password, visible, syncHeight]);
 
   const regenerate = useCallback(
     (nextLen = length, nextOpts = opts) => {
@@ -194,45 +208,65 @@ export function PasswordGeneratorTool() {
       {/* Sol: Şifre Üretici */}
       <div className="space-y-6">
         <div className="rounded-2xl border border-line bg-void p-4 sm:p-5">
-          <label htmlFor="sifre-cikti" className="font-mono text-xs text-muted">
-            ÜRETİLEN VEYA TEST EDİLEN ŞİFRE
-          </label>
-          <div className="mt-2 flex flex-wrap items-center gap-2">
-            <input
-              id="sifre-cikti"
-              type={visible ? "text" : "password"}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              spellCheck={false}
-              autoComplete="off"
-              className="min-w-0 flex-1 bg-transparent font-mono text-lg text-white focus:outline-none sm:text-xl"
-            />
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => setVisible((v) => !v)}
-                aria-label={visible ? "Şifreyi gizle" : "Şifreyi göster"}
-                className="grid h-10 w-10 place-items-center rounded-xl border border-line text-muted transition-colors hover:border-line-strong hover:text-white"
+          <div className="flex items-center justify-between gap-2">
+            <label htmlFor="sifre-cikti" className="font-mono text-xs text-muted">
+              ÜRETİLEN VEYA TEST EDİLEN ŞİFRE
+            </label>
+            <span className="font-mono text-[11px] text-muted">{password.length} kr</span>
+          </div>
+
+          {/* Üst Satır: Tam genişlikte, taşmadan alt satıra kırılan şifre alanı */}
+          <div className="mt-2.5 w-full rounded-xl border border-line bg-surface/60 px-3.5 py-3 focus-within:border-cyan">
+            {visible ? (
+              <textarea
+                ref={textareaRef}
+                id="sifre-cikti"
+                rows={1}
+                value={password}
+                onChange={(e) => setPassword(e.target.value.replace(/[\r\n]+/g, ""))}
+                spellCheck={false}
+                autoComplete="off"
+                className="block w-full resize-none overflow-hidden bg-transparent font-mono text-lg leading-relaxed break-all text-white focus:outline-none sm:text-xl"
+              />
+            ) : (
+              <div
+                id="sifre-cikti"
+                aria-label="Gizlenmiş şifre"
+                className="w-full font-mono text-lg leading-relaxed break-all text-white select-none sm:text-xl"
               >
-                {visible ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-              </button>
-              <button
-                type="button"
-                onClick={() => regenerate()}
-                aria-label="Yeni şifre üret"
-                className="grid h-10 w-10 place-items-center rounded-xl border border-line text-muted transition-colors hover:border-cyan hover:text-cyan"
-              >
-                <RefreshCw className="h-4 w-4" />
-              </button>
-              <button
-                type="button"
-                onClick={copyPassword}
-                className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-white px-4 text-xs font-semibold text-void transition-shadow hover:shadow-[0_0_24px_rgba(0,229,255,0.65)]"
-              >
-                {copied ? <Check className="h-4 w-4 text-emerald-600" /> : <Copy className="h-4 w-4" />}
-                {copied ? "Kopyalandı" : "Kopyala"}
-              </button>
-            </div>
+                {password ? "•".repeat(password.length) : "\u00A0"}
+              </div>
+            )}
+          </div>
+
+          {/* Alt Satır: Aksiyon butonları ayrı satırda */}
+          <div className="mt-3.5 flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setVisible((v) => !v)}
+              aria-label={visible ? "Şifreyi gizle" : "Şifreyi göster"}
+              className="inline-flex h-10 items-center gap-2 rounded-xl border border-line bg-surface/50 px-3.5 text-xs font-medium text-muted transition-colors hover:border-line-strong hover:text-white"
+            >
+              {visible ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              <span>{visible ? "Gizle" : "Göster"}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => regenerate()}
+              aria-label="Yeni şifre üret"
+              className="inline-flex h-10 items-center gap-2 rounded-xl border border-line bg-surface/50 px-3.5 text-xs font-medium text-muted transition-colors hover:border-cyan hover:text-cyan"
+            >
+              <RefreshCw className="h-4 w-4" />
+              <span>Yeni Şifre</span>
+            </button>
+            <button
+              type="button"
+              onClick={copyPassword}
+              className="ml-auto inline-flex h-10 items-center gap-1.5 rounded-xl bg-white px-4 text-xs font-semibold text-void transition-shadow hover:shadow-[0_0_24px_rgba(0,229,255,0.65)]"
+            >
+              {copied ? <Check className="h-4 w-4 text-emerald-600" /> : <Copy className="h-4 w-4" />}
+              {copied ? "Kopyalandı" : "Kopyala"}
+            </button>
           </div>
 
           {/* Güç Çubuğu */}
