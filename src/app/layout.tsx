@@ -9,6 +9,7 @@ import { CursorGlow } from "@/components/layout/CursorGlow";
 import { AdSenseScript } from "@/components/ads/AdSenseScript";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { organizationSchema, websiteSchema } from "@/lib/schema";
+import NewYearTheme from "@/components/NewYearTheme";
 
 const spaceGrotesk = Space_Grotesk({
   variable: "--font-space-grotesk",
@@ -96,6 +97,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </a>
         <ScrollProgress />
         <CursorGlow />
+        <NewYearTheme />
         <Header />
         <main id="icerik" className="relative z-10">
           {children}
