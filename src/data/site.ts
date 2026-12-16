@@ -25,7 +25,7 @@ export const siteConfig = {
   melodifyCatalog: "https://github.com/syhnhalil/melodify-catalog",
   /** AdSense yayıncı kimliğinizi buraya veya NEXT_PUBLIC_ADSENSE_CLIENT ortam değişkenine girin. */
   adsenseClient: process.env.NEXT_PUBLIC_ADSENSE_CLIENT ?? "",
-  lastUpdated: "2026-12-13",
+  lastUpdated: "2026-12-16",
 } as const;
 
 export const navLinks = [
@@ -49,6 +49,7 @@ export const footerLinks = {
   ],
   Yasal: [
     { href: "/gizlilik-politikasi", label: "Gizlilik Politikası" },
+    { href: "/matematify-privacy", label: "Matematify Gizlilik" },
     { href: "/kullanim-sartlari", label: "Kullanım Şartları" },
   ],
 } as const;

@@ -19,6 +19,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.5,
     },
     {
+      url: absoluteUrl("/matematify-privacy"),
+      lastModified: baseDate,
+      changeFrequency: "yearly",
+      priority: 0.6,
+    },
+    {
       url: absoluteUrl("/kullanim-sartlari"),
       lastModified: baseDate,
       changeFrequency: "yearly",
