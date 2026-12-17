@@ -19,7 +19,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.5,
     },
     {
-      url: absoluteUrl("/matematify-privacy"),
+      url: absoluteUrl("/dersify-privacy"),
       lastModified: baseDate,
       changeFrequency: "yearly",
       priority: 0.6,
